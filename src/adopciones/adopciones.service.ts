@@ -5,7 +5,7 @@ import { UpdateAdopcionDto } from './dto/update-adopcion.dto.js';
 
 @Injectable()
 export class AdopcionesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   findAll() {
     return this.prisma.adopcion.findMany({
@@ -44,7 +44,7 @@ export class AdopcionesService {
   async update(id: number, updateAdopcionDto: UpdateAdopcionDto) {
     const adopcion = await this.findOne(id);
 
-    if (updateAdopcionDto.estado !== 'APROBADA') {
+    if (updateAdopcionDto.estado === 'APROBADA') {
       await this.prisma.perro.update({
         where: { id: adopcion.perroId },
         data: { estado: 'ADOPTADO' },
