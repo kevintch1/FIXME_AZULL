@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAdopcionDto } from './dto/create-adopcion.dto.js';
 import { UpdateAdopcionDto } from './dto/update-adopcion.dto.js';
@@ -31,7 +31,19 @@ export class AdopcionesService {
     return adopcion;
   }
 
-  create(userId: number, createAdopcionDto: CreateAdopcionDto) {
+  async create(userId: number, createAdopcionDto: CreateAdopcionDto) {
+    const perro = await this.prisma.perro.findUnique({
+      where: { id: createAdopcionDto.perroId },
+    });
+
+    if (!perro) {
+      throw new NotFoundException('Perro no encontrado');
+    }
+
+    if (perro.estado !== 'DISPONIBLE') {
+      throw new ConflictException('Este perro no está disponible para adopción');
+    }
+
     return this.prisma.adopcion.create({
       data: {
         userId,
